@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS 614 – Secure Software Development Models</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Fira+Code:wght@400;600&display=swap');
+
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --accent4: #10b981;
+    --text: #e2e8f0;
+    --muted: #8899b4;
+    --danger: #ef4444;
+    --success: #22c55e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0a0f1e 0%, #1a0a2e 50%, #0a1e2e 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 30px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(0,212,255,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 70% 50%, rgba(124,58,237,0.08) 0%, transparent 50%);
+    animation: shimmer 8s ease-in-out infinite alternate;
+  }
+  @keyframes shimmer { 0%{transform:rotate(0deg)} 100%{transform:rotate(5deg)} }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 20px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  header h1 {
+    font-size: clamp(22px, 4vw, 36px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.3;
+    position: relative;
+  }
+  header h1 span { color: var(--accent); }
+  header p {
+    color: var(--muted);
+    margin-top: 8px;
+    font-size: 15px;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 20px 30px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .tab-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.25s;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* SECTIONS */
+  .section { display: none; padding: 30px; max-width: 1100px; margin: 0 auto; }
+  .section.active { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(15px)} to{opacity:1;transform:translateY(0)} }
+
+  .section-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 25px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .card-icon { font-size: 28px; margin-bottom: 10px; }
+  .card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .card p { font-size: 13.5px; color: var(--text); line-height: 1.7; }
+  .card ul { padding-right: 18px; margin-top: 6px; }
+  .card ul li { font-size: 13px; color: var(--text); line-height: 1.8; }
+  .card.accent2 { border-color: var(--accent2); }
+  .card.accent3 { border-color: var(--accent3); }
+  .card.accent4 { border-color: var(--accent4); }
+
+  /* DEFINITION BOX */
+  .def-box {
+    background: linear-gradient(135deg, var(--card), #1e2d45);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .def-box .label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .def-box p { font-size: 14px; line-height: 1.8; color: var(--text); }
+  .def-box .en { font-family: 'Fira Code', monospace; color: var(--accent3); font-size: 13px; margin-top: 6px; }
+
+  /* INFO ROW */
+  .info-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media(max-width:600px){ .info-row{grid-template-columns:1fr;} }
+
+  /* HIERARCHY DIAGRAM */
+  .hierarchy {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .hier-root {
+    text-align: center;
+    background: var(--accent2);
+    color: #fff;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 10px;
+    display: inline-block;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .hier-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  .hier-col h4 {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    font-size: 12px;
+    text-align: center;
+    padding: 8px;
+    border-radius: 8px 8px 0 0;
+    margin-bottom: 1px;
+  }
+  .hier-col h4.c2 { background: var(--accent2); color: #fff; }
+  .hier-col h4.c3 { background: var(--accent3); color: #000; }
+  .hier-col h4.c4 { background: var(--accent4); color: #000; }
+  .hier-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    font-size: 11.5px;
+    padding: 6px 10px;
+    text-align: center;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .hier-item:last-child { border-radius: 0 0 8px 8px; }
+
+  /* LEVEL SCALE */
+  .level-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 20px 0;
+  }
+  .level-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .level-row:hover { border-color: var(--accent); }
+  .level-num {
+    background: var(--accent);
+    color: #000;
+    font-weight: 900;
+    font-size: 13px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .level-num.l0 { background: var(--muted); }
+  .level-num.l1 { background: #ef4444; color:#fff; }
+  .level-num.l2 { background: #f97316; }
+  .level-num.l3 { background: var(--accent3); }
+  .level-num.l4 { background: var(--accent4); color:#000; }
+  .level-num.l5 { background: var(--accent); }
+  .level-text { flex: 1; }
+  .level-text strong { font-size: 13px; display: block; }
+  .level-text span { font-size: 12px; color: var(--muted); }
+
+  /* PA TABLE */
+  .pa-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media(max-width:600px){ .pa-grid{grid-template-columns:1fr;} }
+  .pa-box {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+  .pa-box h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .pa-box h4.sec { color: var(--accent); }
+  .pa-item {
+    font-size: 12px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--text);
+  }
+  .pa-code {
+    font-family: 'Fira Code', monospace;
+    color: var(--accent3);
+    font-size: 11px;
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+
+  /* FLASHCARDS */
+  .flashcard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .flashcard {
+    height: 220px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .fc-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s;
+  }
+  .flashcard.flipped .fc-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    text-align: center;
+  }
+  .fc-front {
+    background: linear-gradient(135deg, var(--card), #1e2d45);
+    border: 2px solid var(--accent);
+  }
+  .fc-back {
+    background: linear-gradient(135deg, #1a0a2e, #0a1e3e);
+    border: 2px solid var(--accent2);
+    transform: rotateY(180deg);
+  }
+  .fc-front p { font-weight: 700; font-size: 14px; color: var(--accent); }
+  .fc-front small { font-size: 11px; color: var(--muted); display: block; margin-top: 6px; }
+  .fc-back p { font-size: 13px; line-height: 1.7; color: var(--text); }
+  .fc-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* QUIZ */
+  .quiz-container { max-width: 720px; margin: 0 auto; }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    animation: fadeIn 0.4s ease;
+  }
+  .q-num {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .q-text { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 18px; line-height: 1.7; }
+  .q-options { display: flex; flex-direction: column; gap: 10px; }
+  .q-opt {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 13.5px;
+    transition: all 0.2s;
+    text-align: right;
+    font-family: 'Cairo', sans-serif;
+    color: var(--text);
+  }
+  .q-opt:hover:not(:disabled) { border-color: var(--accent); background: rgba(0,212,255,0.05); }
+  .q-opt.correct { border-color: var(--success); background: rgba(34,197,94,0.1); color: var(--success); }
+  .q-opt.wrong { border-color: var(--danger); background: rgba(239,68,68,0.1); color: var(--danger); }
+  .q-opt:disabled { cursor: default; }
+  .q-feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    display: none;
+    line-height: 1.7;
+  }
+  .q-feedback.show { display: block; }
+  .q-feedback.ok { background: rgba(34,197,94,0.1); border: 1px solid var(--success); color: var(--success); }
+  .q-feedback.err { background: rgba(239,68,68,0.1); border: 1px solid var(--danger); color: #fca5a5; }
+  .quiz-score {
+    text-align: center;
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    padding: 30px;
+    margin-top: 20px;
+    display: none;
+  }
+  .quiz-score.show { display: block; }
+  .quiz-score h2 { font-size: 28px; color: var(--accent); margin-bottom: 10px; }
+  .quiz-score p { color: var(--muted); font-size: 14px; }
+  .btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    margin-top: 16px;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn.outline {
+    background: transparent;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+  }
+
+  /* SUMMARY */
+  .summary-block {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    border-right: 4px solid var(--accent);
+  }
+  .summary-block h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-family: 'Fira Code', monospace;
+  }
+  .summary-block ul { padding-right: 20px; }
+  .summary-block ul li { font-size: 13px; line-height: 2; color: var(--text); }
+  .summary-block ul li strong { color: var(--accent3); }
+  .summary-block.s2 { border-right-color: var(--accent2); }
+  .summary-block.s2 h3 { color: var(--accent2); }
+  .summary-block.s3 { border-right-color: var(--accent3); }
+  .summary-block.s3 h3 { color: var(--accent3); }
+  .summary-block.s4 { border-right-color: var(--accent4); }
+  .summary-block.s4 h3 { color: var(--accent4); }
+
+  /* IMPORTANT QUESTIONS */
+  .iq-item {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    border-right: 4px solid var(--accent3);
+  }
+  .iq-item h4 { font-size: 14px; font-weight: 700; color: var(--accent3); margin-bottom: 8px; }
+  .iq-item p, .iq-item ul { font-size: 13px; color: var(--text); line-height: 1.8; }
+  .iq-item ul { padding-right: 18px; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    background: var(--border);
+    border-radius: 10px;
+    height: 6px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    transition: width 0.4s;
+  }
+
+  /* SCROLL HINT */
+  .scroll-hint { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; padding-bottom: 30px; }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin: 2px;
+  }
+  .tag.blue { background: rgba(0,212,255,0.15); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+  .tag.purple { background: rgba(124,58,237,0.15); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+  .tag.amber { background: rgba(245,158,11,0.15); color: var(--accent3); border: 1px solid rgba(245,158,11,0.3); }
+  .tag.green { background: rgba(16,185,129,0.15); color: var(--accent4); border: 1px solid rgba(16,185,129,0.3); }
+
+  hr.sep { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  /* Quiz counter */
+  #q-counter { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 16px; }
+
+  /* TTS FLOATING BAR */
+  #tts-bar {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+    background: #111827;
+    border: 1.5px solid var(--accent);
+    border-radius: 50px;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 8px 32px rgba(0,212,255,0.25);
+    min-width: 300px;
+    max-width: 90vw;
+  }
+  #tts-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Fira Code', monospace;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
+  }
+  .tts-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    padding: 4px 6px;
+    border-radius: 50%;
+    transition: background 0.2s;
+    line-height: 1;
+  }
+  .tts-btn:hover { background: rgba(0,212,255,0.1); }
+  #tts-play  { color: var(--accent); font-size: 22px; }
+  #tts-stop  { color: var(--danger); }
+  #tts-speed-btn { font-size: 11px; color: var(--accent3); font-family:'Fira Code',monospace; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); border-radius:6px; padding:4px 10px; cursor:pointer; white-space:nowrap; }
+  #tts-prog-wrap { width: 60px; height: 4px; background: var(--border); border-radius: 4px; overflow:hidden; flex-shrink:0; }
+  #tts-prog-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 4px; transition: width 0.3s; }
+  .read-section-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    transition: all 0.2s;
+    margin-bottom: 16px;
+  }
+  .read-section-btn:hover { background: rgba(0,212,255,0.18); }
+  .read-section-btn.active { background: rgba(239,68,68,0.12); border-color: var(--danger); color: var(--danger); }
+
+</style>
+</head>
+<body>
+
+<!-- TTS FLOATING BAR -->
+<div id="tts-bar">
+  <button class="tts-btn" id="tts-play" onclick="ttsPlayPause()" title="Play / Pause">▶️</button>
+  <button class="tts-btn" id="tts-stop" onclick="ttsStop()" title="Stop">⏹</button>
+  <span id="tts-label">Press a 🔊 button to listen</span>
+  <div id="tts-prog-wrap"><div id="tts-prog-fill"></div></div>
+  <button id="tts-speed-btn" onclick="ttsNextSpeed()">1x</button>
+</div>
+
+<header>
+  <div class="badge">CS 614 · SECURE PROGRAMMING · LECTURE 2</div>
+  <h1>Secure Software Development<br><span>Models & Methods</span></h1>
+  <p>موقع الدراسة التفاعلي — الشرائح 1 إلى 39</p>
+</header>
+
+<nav class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('overview')">📖 المفاهيم الأساسية</button>
+  <button class="tab-btn" onclick="showTab('cmm')">📊 نماذج CMM</button>
+  <button class="tab-btn" onclick="showTab('ssecmm')">🔐 SSE-CMM</button>
+  <button class="tab-btn" onclick="showTab('safety')">🛡️ Safety Additions</button>
+  <button class="tab-btn" onclick="showTab('flashcards')">🃏 Flash Cards</button>
+  <button class="tab-btn" onclick="showTab('quiz')">✅ الاختبار</button>
+  <button class="tab-btn" onclick="showTab('important')">⭐ أسئلة متوقعة</button>
+  <button class="tab-btn" onclick="showTab('summary')">📝 الملخص النهائي</button>
+</nav>
+
+<!-- ===== OVERVIEW ===== -->
+<section id="overview" class="section active">
+  <div class="section-title">📖 المفاهيم الأساسية — Process Models & SDLC</div>
+  <button class="read-section-btn" onclick="ttsReadText('A Secure Process is a set of activities performed to develop, maintain, and deliver a secure software solution. Activities can be concurrent or iterative. A Process Model provides a reference set of best practices for process improvement and assessment. It defines process characteristics but does NOT guarantee a bug-free product. The four SDLC focus areas for secure software development are: First, Security Engineering Activities, which include security requirements, secure design, static analysis tools, reviews, and security testing. Second, Security Assurance Activities, which include verification, validation, expert review, artifact review, and evaluations. Third, Security Organizational and Project Management Activities, covering organizational policies, senior management sponsorship, and project planning. Fourth, Security Risk Identification and Management Activities, covering cost-based risk analysis and risk mitigation. The System Development Life Cycle stages are Investigation, Analysis, Logical Design, Physical Design, Implementation, and Maintenance. Process Models also have a Capability or Maturity dimension used for assessment and evaluation purposes.', this)">🔊 Listen</button>
+
+  <div class="def-box">
+    <div class="label">تعريف — Secure Process</div>
+    <p>مجموعة من الأنشطة التي تُنفَّذ لتطوير وصيانة وتسليم برمجيات آمنة. يمكن أن تكون الأنشطة متزامنة أو تكرارية.</p>
+    <div class="en">A set of activities performed to develop, maintain, and deliver a secure software solution.</div>
+  </div>
+
+  <div class="def-box">
+    <div class="label">تعريف — Process Model</div>
+    <p>يوفر مرجعًا من أفضل الممارسات لتحسين العمليات وتقييمها. يحدد خصائص العمليات ولكنه <strong>لا يضمن خلو المنتج من الأخطاء.</strong></p>
+    <div class="en">Provides a reference set of best practices — NO guarantee the product is bug-free.</div>
+  </div>
+
+  <hr class="sep">
+  <div class="section-title" style="font-size:18px">🔄 SDLC — أربعة محاور أمنية</div>
+
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">🔧</div>
+      <h3>1. Security Engineering Activities</h3>
+      <p>الأنشطة اللازمة لهندسة حل آمن:</p>
+      <ul>
+        <li>استخلاص متطلبات الأمن</li>
+        <li>التصميم الآمن بناءً على مبادئ الأمن</li>
+        <li>أدوات التحليل الساكن (static analysis)</li>
+        <li>المراجعات والفحص واختبار الأمن</li>
+      </ul>
+    </div>
+    <div class="card accent2">
+      <div class="card-icon">✅</div>
+      <h3>2. Security Assurance Activities</h3>
+      <p>أنشطة ضمان الأمن:</p>
+      <ul>
+        <li>التحقق (Verification)</li>
+        <li>التصديق (Validation)</li>
+        <li>مراجعة الخبراء (Expert Review)</li>
+        <li>مراجعة المنتجات (Artifact Review)</li>
+        <li>التقييمات (Evaluations)</li>
+      </ul>
+    </div>
+    <div class="card accent3">
+      <div class="card-icon">🏢</div>
+      <h3>3. Organizational & Project Mgmt</h3>
+      <p>إدارة تنظيمية ومشاريع:</p>
+      <ul>
+        <li>السياسات التنظيمية</li>
+        <li>رعاية الإدارة العليا</li>
+        <li>تحديد الأدوار التنظيمية</li>
+        <li>تخطيط المشروع وتتبعه</li>
+        <li>تخصيص الموارد</li>
+      </ul>
+    </div>
+    <div class="card accent4">
+      <div class="card-icon">⚠️</div>
+      <h3>4. Security Risk Identification & Mgmt</h3>
+      <p>تحديد وإدارة مخاطر الأمن:</p>
+      <ul>
+        <li>تحليل المخاطر بناءً على التكلفة</li>
+        <li>تخفيف المخاطر (Risk Mitigation)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="hierarchy">
+    <div style="text-align:center; margin-bottom:12px">
+      <div class="hier-root">System Development Life Cycle (SDLC)</div>
+    </div>
+    <div class="hier-cols" style="grid-template-columns:repeat(6,1fr)">
+      <div class="hier-col">
+        <h4>Investigation</h4>
+        <div class="hier-item">البدء والاستقصاء</div>
+      </div>
+      <div class="hier-col">
+        <h4 class="c2">Analysis</h4>
+        <div class="hier-item">التحليل</div>
+      </div>
+      <div class="hier-col">
+        <h4 class="c3">Logical Design</h4>
+        <div class="hier-item">التصميم المنطقي</div>
+      </div>
+      <div class="hier-col">
+        <h4>Physical Design</h4>
+        <div class="hier-item">التصميم المادي</div>
+      </div>
+      <div class="hier-col">
+        <h4 class="c4">Implementation</h4>
+        <div class="hier-item">التنفيذ</div>
+      </div>
+      <div class="hier-col">
+        <h4 class="c2">Maintenance</h4>
+        <div class="hier-item">الصيانة</div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px">مراحل دورة حياة النظام — لاحظ أن كل مرحلة يمكن أن تعود للمرحلة السابقة (iterative)</p>
+  </div>
+
+  <div class="def-box">
+    <div class="label">مهم — Process Model Dimensions</div>
+    <p>نماذج العمليات تحتوي عادةً على <strong>بُعد نضج أو قدرة (Maturity/Capability)</strong> يُستخدم لـ:</p>
+    <ul style="padding-right:20px; margin-top:8px; font-size:13px; line-height:2">
+      <li>التقييم والمقارنة بالنموذج المرجعي</li>
+      <li>فهم قدرة العمليات لتحسينها</li>
+      <li>التأكد من أن العمليات محددة وصُممت ونُفِّذت بشكل مناسب</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== CMM ===== -->
+<section id="cmm" class="section">
+  <div class="section-title">📊 Capability Maturity Models — CMM</div>
+  <button class="read-section-btn" onclick="ttsReadText('Capability Maturity Models, or CMM, provide a reference model of mature practices, help identify potential improvement areas, and define process characteristics. Important: CMM provides NO operational guidance. There are three CMM variants. First, CMMI, or Capability Maturity Model Integration, which has four categories: Process Management, Project Management, Engineering, and Support. Second, iCMM, the Integrated CMM, used widely in the Federal Aviation Administration, or FAA. It provides a single model for enterprise-wide improvement and has three categories: Management Processes, Life Cycle Processes, and Support Processes. iCMM integrates standards like ISO 9001, EIA IS 731, CMMI, and ISO IEC standards. Third, Trusted CMM, also called TSM, which emerged in the early 1990s and is NOT widely used today. A key weakness of both CMMI and iCMM is that they have GAPS in their coverage of safety and security. This was addressed by a joint FAA and DoD effort to identify best safety and security practices.', this)">🔊 Listen</button>
+
+  <div class="def-box">
+    <div class="label">تعريف — CMM</div>
+    <p>يوفر نموذجًا مرجعيًا من الممارسات الناضجة. يساعد على تحديد مجالات التحسين المحتملة. يعرّف خصائص العمليات. <strong>لا يوجد فيه توجيه تشغيلي (No operational guidance)!</strong></p>
+  </div>
+
+  <div class="info-row">
+    <div class="def-box" style="margin:0">
+      <div class="label">الثلاثة نماذج</div>
+      <ul style="padding-right:18px; font-size:13px; line-height:2; margin-top:6px">
+        <li><strong style="color:var(--accent)">CMMI</strong> — Capability Maturity Model Integration</li>
+        <li><strong style="color:var(--accent2)">iCMM</strong> — Integrated CMM</li>
+        <li><strong style="color:var(--accent3)">SSE-CMM</strong> — Systems Security Engineering CMM</li>
+      </ul>
+    </div>
+    <div class="def-box" style="margin:0">
+      <div class="label">لماذا CMM؟</div>
+      <p>يُمكّن المؤسسات من <strong>تحسين قدراتها</strong> مع <strong>خفض التكاليف</strong>. بتحسين العملية (Process Improvement)، تحصل على قدرة أعلى بتكلفة أقل.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+  <div style="font-size:16px; font-weight:800; color:var(--accent); margin-bottom:16px">CMMI — الفئات الأربعة</div>
+
+  <div class="hierarchy">
+    <div style="text-align:center; margin-bottom:12px">
+      <div class="hier-root">CMMI Categories</div>
+    </div>
+    <div class="hier-cols">
+      <div class="hier-col">
+        <h4>Process Management</h4>
+        <div class="hier-item">Org. Process Focus</div>
+        <div class="hier-item">Org. Process Definition</div>
+        <div class="hier-item">Organizational Training</div>
+        <div class="hier-item">Org. Process Performance</div>
+        <div class="hier-item">Org. Innovation & Deployment</div>
+      </div>
+      <div class="hier-col">
+        <h4 class="c2">Project Management</h4>
+        <div class="hier-item">Project Planning</div>
+        <div class="hier-item">Project Monitoring & Control</div>
+        <div class="hier-item">Supplier Agreement Mgmt</div>
+        <div class="hier-item">Integrated Project Mgmt</div>
+        <div class="hier-item">Risk Management</div>
+        <div class="hier-item">Integrated Teaming</div>
+        <div class="hier-item">Quantitative Project Mgmt</div>
+      </div>
+      <div class="hier-col">
+        <h4 class="c3">Engineering</h4>
+        <div class="hier-item">Requirements Development</div>
+        <div class="hier-item">Requirements Management</div>
+        <div class="hier-item">Technical Solution</div>
+        <div class="hier-item">Product Integration</div>
+        <div class="hier-item">Verification</div>
+        <div class="hier-item">Validation</div>
+      </div>
+      <div class="hier-col">
+        <h4 class="c4">Support</h4>
+        <div class="hier-item">Configuration Management</div>
+        <div class="hier-item">Process & Product QA</div>
+        <div class="hier-item">Measurement & Analysis</div>
+        <div class="hier-item">Org. Environment Integration</div>
+        <div class="hier-item">Decision Analysis & Resolution</div>
+        <div class="hier-item">Causal Analysis & Resolution</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="sep">
+  <div style="font-size:16px; font-weight:800; color:var(--accent2); margin-bottom:16px">iCMM — الثلاثة فئات</div>
+
+  <div class="def-box" style="border-color:var(--accent2)">
+    <div class="label" style="color:var(--accent2)">iCMM — Integrated CMM</div>
+    <p>يُستخدم على نطاق واسع في إدارة الطيران الفيدرالية (FAA). يوفر نموذجًا واحدًا لتحسين المؤسسة بالكامل. يدمج معايير متعددة: ISO 9001، EIA/IS 731، CMMI، ISO/IEC 15504، وغيرها.</p>
+  </div>
+
+  <div class="hierarchy">
+    <div style="text-align:center; margin-bottom:12px">
+      <div class="hier-root" style="background:var(--accent2)">iCMM Categories</div>
+    </div>
+    <div class="hier-cols">
+      <div class="hier-col">
+        <h4 class="c2">Management Processes</h4>
+        <div class="hier-item">Integrated Enterprise</div>
+        <div class="hier-item">Project Management</div>
+        <div class="hier-item">Risk Management</div>
+        <div class="hier-item">Supplier Agreement</div>
+        <div class="hier-item">Integrated Teaming</div>
+      </div>
+      <div class="hier-col">
+        <h4 class="c3">Life Cycle Processes</h4>
+        <div class="hier-item">Needs</div>
+        <div class="hier-item">Requirements</div>
+        <div class="hier-item">Design</div>
+        <div class="hier-item">Design Implementation</div>
+        <div class="hier-item">Integration</div>
+        <div class="hier-item">Deployment & Transition</div>
+        <div class="hier-item">Operation & Support</div>
+        <div class="hier-item">Evaluation</div>
+      </div>
+      <div class="hier-col">
+        <h4 class="c4">Support Processes</h4>
+        <div class="hier-item">Outsourcing</div>
+        <div class="hier-item">Alternatives Analysis</div>
+        <div class="hier-item">Measurement & Analysis</div>
+        <div class="hier-item">Quality Assurance & Mgmt</div>
+        <div class="hier-item">Configuration Management</div>
+        <div class="hier-item">Information Management</div>
+        <div class="hier-item">Process Definition</div>
+        <div class="hier-item">Process Improvement</div>
+        <div class="hier-item">Training</div>
+        <div class="hier-item">Innovation</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="def-box" style="border-color:var(--danger)">
+    <div class="label" style="color:var(--danger)">ضعف مشترك في CMMI و iCMM</div>
+    <p>كلا النموذجين لديهم <strong>ثغرات في تغطية الأمان والسلامة (safety & security gaps)</strong>. لذلك تم بذل جهد مشترك من FAA وDoD لإضافة ممارسات الأمان والسلامة.</p>
+  </div>
+
+  <div class="def-box" style="border-color:var(--muted)">
+    <div class="label">Trusted CMM</div>
+    <p>نشأ في أوائل التسعينيات كـ <strong>Trusted Software Methodology (TSM)</strong>. يحدد مستويات الثقة: منخفض (مقاومة الثغرات غير المتعمدة) وعالي (مكافحة المطورين الخبيثين). لاحقًا تم دمجه مع CMM. <strong>غير مستخدم حاليًا على نطاق واسع.</strong></p>
+  </div>
+</section>
+
+<!-- ===== SSE-CMM ===== -->
+<section id="ssecmm" class="section">
+  <div class="section-title">🔐 SSE-CMM — Systems Security Engineering CMM</div>
+  <button class="read-section-btn" onclick="ttsReadText('The Systems Security Engineering Capability Maturity Model, or SSE-CMM, was created to improve and assess the security engineering capability of an organization. It provides a comprehensive framework for evaluating security engineering practices. SSE-CMM is now the international standard ISO IEC 21827. SSE-CMM has two main categories: Security Engineering Process Areas and Project and Organizational Process Areas. The three core Security Engineering Processes are: First, the Engineering Process, which includes PA10 Specify Security Needs, PA09 Provide Security Input, PA08 Monitor Security Posture, PA07 Coordinate Security, and PA01 Administer Security Controls. Second, the Assurance Process, which includes PA11 Verify and Validate Security, and PA06 Build Assurance Argument. Third, the Risk Process, which includes PA04 Assess Threat, PA05 Assess Vulnerability, PA02 Assess Impact, and PA03 Assess Security Risk. Note: having a vulnerability does NOT mean there is a risk, unless there is a threat capable of exploiting it. SSE-CMM has 22 Process Areas in total: 11 Security Engineering PAs from PA01 to PA11, and 11 Project and Organizational PAs from PA12 to PA22. There are 129 Base Practices total, with 61 in 11 PAs covering security engineering. SSE-CMM has 6 Capability Levels: Level 0 Not Performed, Level 1 Performed Informally, Level 2 Planned and Tracked, Level 3 Well Defined, Level 4 Quantitatively Controlled, and Level 5 Continuously Improving. SSE-CMM can be used in three ways: for Process Improvement to understand and improve internal capability, for Capability Evaluation to evaluate a provider\'s capability using SSAM, and for Assurance to increase confidence in product trustworthiness. The SSAM, or SSE-CMM Appraisal Method, has four phases: Planning to establish the framework, Preparation using questionnaires, Onsite for interviews and data validation, and Post-Appraisal for the final analysis report.', this)">🔊 Listen</button>
+
+  <div class="def-box">
+    <div class="label">الهدف من SSE-CMM</div>
+    <p>تحسين وتقييم قدرة هندسة الأمن في المؤسسة. يوفر إطارًا شاملًا لتقييم ممارسات هندسة الأمن مقابل المبادئ المقبولة عمومًا. أصبح معيار <strong>ISO/IEC 21827</strong>.</p>
+    <div class="en">Now ISO/IEC 21827 standard (version 3 available)</div>
+  </div>
+
+  <div class="section-title" style="font-size:17px; margin-top:20px">الفئتان الرئيسيتان</div>
+
+  <div class="def-box" style="border-color:var(--accent3); margin-bottom:14px">
+    <div class="label" style="color:var(--accent3)">⚠️ الفئة المهمة جداً — Security Engineering Process Areas</div>
+    <p>تتكون من ثلاثة عمليات رئيسية:</p>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card" style="border-color:var(--accent)">
+      <div class="card-icon">⚙️</div>
+      <h3>Engineering Process</h3>
+      <ul>
+        <li>PA10: Specify Security Needs — تحديد الاحتياجات</li>
+        <li>PA09: Provide Security Input — توفير المدخلات</li>
+        <li>PA08: Monitor Security Posture — مراقبة وضع الأمن</li>
+        <li>PA07: Coordinate Security — تنسيق الأمن</li>
+        <li>PA01: Administer Security Controls — إدارة الضوابط</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:var(--accent4)">
+      <div class="card-icon">✅</div>
+      <h3>Assurance Process</h3>
+      <ul>
+        <li>PA11: Verify & Validate Security</li>
+        <li>PA06: Build Assurance Argument — بناء حجة الضمان</li>
+      </ul>
+      <br>
+      <p style="font-size:12px; color:var(--muted)">المخرج: Assurance Argument (وثيقة الضمان)</p>
+    </div>
+    <div class="card" style="border-color:var(--danger)">
+      <div class="card-icon">⚠️</div>
+      <h3>Risk Process</h3>
+      <ul>
+        <li>PA04: Assess Threat — تقييم التهديد</li>
+        <li>PA05: Assess Vulnerability — تقييم الثغرة</li>
+        <li>PA02: Assess Impact — تقييم الأثر</li>
+        <li>PA03: Assess Security Risk — تقييم المخاطر</li>
+      </ul>
+      <p style="font-size:12px; color:var(--muted); margin-top:6px">وجود ثغرة ≠ وجود خطر، إلا إذا كان هناك تهديد قادر على الاستغلال</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+  <div style="font-size:16px; font-weight:800; color:var(--accent2); margin-bottom:14px">Process Areas الكاملة — 22 منطقة عملية</div>
+
+  <div class="pa-grid">
+    <div class="pa-box">
+      <h4 class="sec">Security Engineering PAs (PA01–PA11)</h4>
+      <div class="pa-item"><span class="pa-code">PA01</span> Administer Security Controls</div>
+      <div class="pa-item"><span class="pa-code">PA02</span> Assess Impact</div>
+      <div class="pa-item"><span class="pa-code">PA03</span> Assess Security Risk</div>
+      <div class="pa-item"><span class="pa-code">PA04</span> Assess Threat</div>
+      <div class="pa-item"><span class="pa-code">PA05</span> Assess Vulnerability</div>
+      <div class="pa-item"><span class="pa-code">PA06</span> Build Assurance Argument</div>
+      <div class="pa-item"><span class="pa-code">PA07</span> Coordinate Security</div>
+      <div class="pa-item"><span class="pa-code">PA08</span> Monitor Security Posture</div>
+      <div class="pa-item"><span class="pa-code">PA09</span> Provide Security Input</div>
+      <div class="pa-item"><span class="pa-code">PA10</span> Specify Security Needs</div>
+      <div class="pa-item"><span class="pa-code">PA11</span> Verify and Validate Security</div>
+    </div>
+    <div class="pa-box">
+      <h4>Project & Organizational PAs (PA12–PA22)</h4>
+      <div class="pa-item"><span class="pa-code">PA12</span> Ensure Quality</div>
+      <div class="pa-item"><span class="pa-code">PA13</span> Manage Configuration</div>
+      <div class="pa-item"><span class="pa-code">PA14</span> Manage Project Risk</div>
+      <div class="pa-item"><span class="pa-code">PA15</span> Monitor and Control Technical Effort</div>
+      <div class="pa-item"><span class="pa-code">PA16</span> Plan Technical Effort</div>
+      <div class="pa-item"><span class="pa-code">PA17</span> Define Org's Systems Engineering Process</div>
+      <div class="pa-item"><span class="pa-code">PA18</span> Improve Org's Systems Engineering Process</div>
+      <div class="pa-item"><span class="pa-code">PA19</span> Manage Product Line Evolution</div>
+      <div class="pa-item"><span class="pa-code">PA20</span> Manage Systems Engineering Support Env.</div>
+      <div class="pa-item"><span class="pa-code">PA21</span> Provide Ongoing Skills and Knowledge</div>
+      <div class="pa-item"><span class="pa-code">PA22</span> Coordinate with Suppliers</div>
+    </div>
+  </div>
+
+  <hr class="sep">
+  <div style="font-size:16px; font-weight:800; color:var(--accent3); margin-bottom:14px">مستويات القدرة — 6 Capability Levels</div>
+
+  <div class="level-bar">
+    <div class="level-row">
+      <div class="level-num l0">0</div>
+      <div class="level-text"><strong>Not Performed</strong><span>العملية غير منفذة</span></div>
+    </div>
+    <div class="level-row">
+      <div class="level-num l1">1</div>
+      <div class="level-text"><strong>Performed Informally</strong><span>تُنفَّذ بشكل غير رسمي — Base Practices Performed</span></div>
+    </div>
+    <div class="level-row">
+      <div class="level-num l2">2</div>
+      <div class="level-text"><strong>Planned & Tracked</strong><span>مخططة ومتتبعة — Disciplined Performance, Verifying Performance</span></div>
+    </div>
+    <div class="level-row">
+      <div class="level-num l3">3</div>
+      <div class="level-text"><strong>Well Defined</strong><span>محددة جيدًا — Standard Process Defined & Tailored</span></div>
+    </div>
+    <div class="level-row">
+      <div class="level-num l4">4</div>
+      <div class="level-text"><strong>Quantitatively Controlled</strong><span>تحكم كمي — Measurable Quality Goals, Process Capability</span></div>
+    </div>
+    <div class="level-row">
+      <div class="level-num l5">5</div>
+      <div class="level-text"><strong>Continuously Improving</strong><span>تحسين مستمر — Improving Process Effectiveness</span></div>
+    </div>
+  </div>
+
+  <hr class="sep">
+  <div style="font-size:16px; font-weight:800; color:var(--accent4); margin-bottom:14px">ثلاثة استخدامات لـ SSE-CMM</div>
+
+  <div class="cards-grid">
+    <div class="card accent4">
+      <div class="card-icon">🔄</div>
+      <h3>1. Process Improvement</h3>
+      <p>يُيسّر فهم مستوى قدرة هندسة الأمن. دورة مستمرة: Initiating → Diagnosing → Establishing → Acting → Learning</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔍</div>
+      <h3>2. Capability Evaluation</h3>
+      <p>يسمح لمؤسسة المستهلك بفهم قدرة هندسة الأمن لدى المورد. يتم عبر SSAM (SSE-CMM Appraisal Method)</p>
+    </div>
+    <div class="card accent2">
+      <div class="card-icon">🛡️</div>
+      <h3>3. Assurance</h3>
+      <p>يزيد الثقة في أن المنتج/النظام/الخدمة جديرة بالثقة. المؤسسة الناضجة أكثر احتمالًا لإنتاج منتج عالي الضمان.</p>
+    </div>
+  </div>
+
+  <div class="def-box">
+    <div class="label">SSAM — SSE-CMM Appraisal Method</div>
+    <p>أربع مراحل: <strong style="color:var(--accent)">Planning</strong> → <strong style="color:var(--accent2)">Preparation</strong> (questionnaire) → <strong style="color:var(--accent3)">Onsite</strong> (interviews & validation) → <strong style="color:var(--accent4)">Post-Appraisal</strong> (final analysis)</p>
+  </div>
+
+  <div class="def-box" style="border-color:var(--accent3)">
+    <div class="label" style="color:var(--accent3)">⭐ مهم — Base Practice</div>
+    <ul style="padding-right:18px; font-size:13px; line-height:2; margin-top:6px">
+      <li>تُطبَّق عبر دورة حياة المؤسسة كاملها</li>
+      <li>لا تتداخل مع ممارسات أساسية أخرى</li>
+      <li>تمثل "best practice" من مجتمع الأمن</li>
+      <li>لا تحدد أداة أو طريقة معينة</li>
+      <li><strong>129 base practice</strong> في 22 Process Area</li>
+      <li>61 منها في 11 PA تغطي مجالات هندسة الأمن</li>
+    </ul>
+  </div>
+
+  <div class="def-box" style="border-color:var(--muted)">
+    <div class="label">SSE-CMM Dimensions — بُعدان</div>
+    <p><strong style="color:var(--accent)">Domain Dimension (X):</strong> جميع الـ Base Practices<br>
+    <strong style="color:var(--accent2)">Capability Dimension (Y):</strong> الـ Generic Practices التي تشير إلى قدرة إدارة العمليات ومأسستها (Institutionalization)</p>
+  </div>
+</section>
+
+<!-- ===== SAFETY ===== -->
+<section id="safety" class="section">
+  <div class="section-title">🛡️ Safety & Security Additions to CMMI/iCMM</div>
+  <button class="read-section-btn" onclick="ttsReadText('Because CMMI and iCMM have gaps in their safety and security coverage, a joint FAA and Department of Defense effort developed four Safety and Security Goals to be added to these models. Goal 1 is about Infrastructure: an infrastructure for safety and security must be established and maintained. This includes ensuring security awareness and competency, establishing a qualified work environment, ensuring information integrity and access control, monitoring and reporting security incidents, and planning for continuity of activities. Goal 2 is about Risk: safety and security risks must be identified and managed. This means identifying risks and their sources, determining causal factors and estimating probability and impact, and implementing and monitoring risk mitigation plans. Goal 3 is about Requirements: safety and security requirements must be satisfied. This involves identifying applicable regulatory requirements, establishing safety and security requirements, objectively verifying and validating work products, and maintaining assurance arguments throughout the lifecycle. Goal 4 is about Management: activities and products must be managed to achieve safety and security objectives. This includes establishing independent reporting, maintaining a plan to achieve objectives, selecting suppliers using security criteria, and measuring and monitoring activities against plans.', this)">🔊 Listen</button>
+
+  <div class="def-box">
+    <div class="label">السياق</div>
+    <p>بسبب ضعف CMMI وiCMM في تغطية الأمان والسلامة، تم تطوير إضافات بجهد مشترك من FAA وDoD لتحديد أفضل الممارسات.</p>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card" style="border-color:var(--accent)">
+      <div class="card-icon">🏗️</div>
+      <h3>Goal 1 — Infrastructure</h3>
+      <p style="margin-bottom:8px; font-size:13px">يجب إنشاء البنية التحتية للأمان والسلامة والحفاظ عليها:</p>
+      <ul>
+        <li>ضمان الوعي والكفاءة الأمنية</li>
+        <li>بيئة عمل مؤهلة وآمنة</li>
+        <li>ضمان سلامة المعلومات والتحكم في الوصول</li>
+        <li>مراقبة والإبلاغ عن الحوادث الأمنية</li>
+        <li>التخطيط لاستمرارية الأنشطة</li>
+      </ul>
+    </div>
+    <div class="card accent2">
+      <div class="card-icon">🎯</div>
+      <h3>Goal 2 — Risk Management</h3>
+      <p style="margin-bottom:8px; font-size:13px">تحديد وإدارة مخاطر الأمان والسلامة:</p>
+      <ul>
+        <li>تحديد المخاطر ومصادرها (ثغرات، تهديدات، مخاطر سلامة)</li>
+        <li>تحديد العوامل السببية وتقدير الاحتمالية والأثر</li>
+        <li>تنفيذ ومراقبة خطط تخفيف المخاطر</li>
+      </ul>
+    </div>
+    <div class="card accent3">
+      <div class="card-icon">📋</div>
+      <h3>Goal 3 — Requirements</h3>
+      <p style="margin-bottom:8px; font-size:13px">يجب تلبية متطلبات الأمان والسلامة:</p>
+      <ul>
+        <li>تحديد متطلبات قانونية ومعايير قابلة للتطبيق</li>
+        <li>إنشاء متطلبات الأمان ومستويات التكامل</li>
+        <li>التحقق والتصديق على المنتجات</li>
+        <li>الحفاظ على حجج ضمان الأمان</li>
+      </ul>
+    </div>
+    <div class="card accent4">
+      <div class="card-icon">📊</div>
+      <h3>Goal 4 — Management</h3>
+      <p style="margin-bottom:8px; font-size:13px">إدارة الأنشطة والمنتجات لتحقيق الأمان والسلامة:</p>
+      <ul>
+        <li>تقارير مستقلة عن الحالة الأمنية</li>
+        <li>خطة لتحقيق الأهداف الأمنية</li>
+        <li>اختيار المنتجات والموردين بمعايير أمنية</li>
+        <li>القياس والمراقبة واتخاذ الإجراءات التصحيحية</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="def-box" style="border-color:var(--accent3)">
+    <div class="label" style="color:var(--accent3)">ملخص الأهداف الأربعة بجملة واحدة</div>
+    <ul style="padding-right:18px; font-size:13.5px; line-height:2.2; margin-top:6px">
+      <li><strong style="color:var(--accent)">Goal 1:</strong> إنشاء البنية التحتية للأمن (Infrastructure)</li>
+      <li><strong style="color:var(--accent2)">Goal 2:</strong> تحديد وإدارة المخاطر (Risk ID & Mgmt)</li>
+      <li><strong style="color:var(--accent3)">Goal 3:</strong> تلبية متطلبات الأمن (Requirements Satisfied)</li>
+      <li><strong style="color:var(--accent4)">Goal 4:</strong> إدارة الأنشطة لتحقيق الأهداف الأمنية (Management)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== FLASHCARDS ===== -->
+<section id="flashcards" class="section">
+  <div class="section-title">🃏 Flash Cards — Click to flip</div>
+  <p class="fc-hint">👆 Click any card to reveal the English answer + Arabic translation</p>
+
+  <div class="flashcard-grid" id="fc-container"></div>
+</section>
+
+<!-- ===== QUIZ ===== -->
+<section id="quiz" class="section">
+  <div class="section-title">✅ Full Quiz — MCQ + True/False (English)</div>
+  <div id="q-counter"></div>
+  <div class="progress-bar"><div class="progress-fill" id="q-progress" style="width:0%"></div></div>
+  <div class="quiz-container" id="quiz-container"></div>
+  <div class="quiz-score" id="quiz-score">
+    <h2 id="score-text"></h2>
+    <p id="score-msg"></p>
+    <button class="btn" onclick="restartQuiz()">🔄 إعادة الاختبار</button>
+  </div>
+</section>
+
+<!-- ===== IMPORTANT Q ===== -->
+<section id="important" class="section">
+  <div class="section-title">⭐ الأسئلة المتوقعة في الاختبار</div>
+
+  <div class="iq-item">
+    <h4>1. ما الفرق بين Process Model و Secure Process؟</h4>
+    <p><strong>Secure Process:</strong> مجموعة الأنشطة لتطوير برمجيات آمنة (يمكن أن تكون متزامنة/تكرارية).<br>
+    <strong>Process Model:</strong> مرجع لأفضل الممارسات يستخدم لتقييم وتحسين العمليات — لكنه لا يضمن خلو المنتج من الأخطاء.</p>
+  </div>
+
+  <div class="iq-item">
+    <h4>2. ما هي المحاور الأربعة لـ SDLC الأمني؟</h4>
+    <ul>
+      <li>Security Engineering Activities</li>
+      <li>Security Assurance Activities</li>
+      <li>Security Organizational & Project Management Activities</li>
+      <li>Security Risk Identification & Management Activities</li>
+    </ul>
+  </div>
+
+  <div class="iq-item">
+    <h4>3. ما الفرق بين الثلاثة نماذج CMM وأيها يختص بالأمن؟</h4>
+    <p><strong>CMMI:</strong> للتطوير والصيانة والاكتساب — الأكثر استخدامًا<br>
+    <strong>iCMM:</strong> نموذج موحد للمؤسسة كلها — يُستخدم في FAA<br>
+    <strong>SSE-CMM:</strong> مخصص تحديدًا لهندسة أمن الأنظمة (الأكثر تخصصًا في الأمن) — أصبح ISO/IEC 21827</p>
+  </div>
+
+  <div class="iq-item">
+    <h4>4. ما هي الثلاثة عمليات الرئيسية في SSE-CMM؟ (مع أمثلة)</h4>
+    <ul>
+      <li><strong>Engineering Process:</strong> PA10 Specify Security Needs, PA09 Provide Security Input, PA01 Administer Security Controls</li>
+      <li><strong>Assurance Process:</strong> PA11 Verify & Validate Security, PA06 Build Assurance Argument</li>
+      <li><strong>Risk Process:</strong> PA04 Assess Threat, PA05 Assess Vulnerability, PA02 Assess Impact, PA03 Assess Security Risk</li>
+    </ul>
+  </div>
+
+  <div class="iq-item">
+    <h4>5. ما هي مستويات القدرة الستة في SSE-CMM؟</h4>
+    <ul>
+      <li><strong>0:</strong> Not Performed</li>
+      <li><strong>1:</strong> Performed Informally</li>
+      <li><strong>2:</strong> Planned & Tracked</li>
+      <li><strong>3:</strong> Well Defined</li>
+      <li><strong>4:</strong> Quantitatively Controlled</li>
+      <li><strong>5:</strong> Continuously Improving</li>
+    </ul>
+  </div>
+
+  <div class="iq-item">
+    <h4>6. ما هي الاستخدامات الثلاثة لـ SSE-CMM؟</h4>
+    <ul>
+      <li><strong>Process Improvement:</strong> فهم وتحسين قدرة العملية داخليًا</li>
+      <li><strong>Capability Evaluation:</strong> تقييم قدرة المورد من قبل المستهلك (عبر SSAM)</li>
+      <li><strong>Assurance:</strong> زيادة الثقة في جدارة المنتج بالثقة</li>
+    </ul>
+  </div>
+
+  <div class="iq-item">
+    <h4>7. ما ضعف CMMI وiCMM وكيف عولج؟</h4>
+    <p>كلاهما يحتوي على <strong>ثغرات في تغطية الأمان والسلامة</strong>. عُولج بجهد مشترك FAA+DoD لإضافة أربعة أهداف: Infrastructure، Risk Management، Requirements Satisfied، Management.</p>
+  </div>
+
+  <div class="iq-item">
+    <h4>8. ما هي الأهداف الأربعة لـ Safety/Security Additions؟</h4>
+    <ul>
+      <li><strong>Goal 1:</strong> إنشاء البنية التحتية للأمن</li>
+      <li><strong>Goal 2:</strong> تحديد وإدارة مخاطر الأمن</li>
+      <li><strong>Goal 3:</strong> تلبية متطلبات الأمن</li>
+      <li><strong>Goal 4:</strong> إدارة الأنشطة لتحقيق الأهداف الأمنية</li>
+    </ul>
+  </div>
+
+  <div class="iq-item">
+    <h4>9. كم عدد مناطق العمليات في SSE-CMM؟ وكيف توزّع؟</h4>
+    <p><strong>22 Process Area</strong> إجمالاً:<br>
+    11 PA للأمن (PA01–PA11) = 61 Base Practice<br>
+    11 PA للمشاريع والتنظيم (PA12–PA22) = الباقي<br>
+    المجموع: <strong>129 Base Practice</strong></p>
+  </div>
+
+  <div class="iq-item">
+    <h4>10. ما iCMM؟ وأين يُستخدم؟</h4>
+    <p>النموذج المتكامل (Integrated CMM) المستخدم على نطاق واسع في <strong>إدارة الطيران الفيدرالية (FAA)</strong>. يدمج معايير متعددة في نموذج واحد للمؤسسة كلها.</p>
+  </div>
+
+  <div class="iq-item">
+    <h4>11. ما SSAM؟ وما مراحله الأربعة؟</h4>
+    <p>SSE-CMM Appraisal Method — طريقة تقييم لـ SSE-CMM:</p>
+    <ul>
+      <li><strong>Planning:</strong> إنشاء إطار التقييم</li>
+      <li><strong>Preparation:</strong> جمع المعلومات (questionnaire)</li>
+      <li><strong>Onsite:</strong> جمع البيانات والتحقق منها (interviews)</li>
+      <li><strong>Post-Appraisal:</strong> تقديم التحليل النهائي للراعي</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== SUMMARY ===== -->
+<section id="summary" class="section">
+  <div class="section-title">📝 الملخص النهائي — للحفظ</div>
+  <p style="color:var(--muted); font-size:13px; margin-bottom:20px">ملخص مكثف — ركّز على التعريفات والأرقام والكلمات المفتاحية</p>
+
+  <div class="summary-block">
+    <h3>1. PROCESS MODELS — أساسيات</h3>
+    <ul>
+      <li><strong>Secure Process:</strong> Activities to develop, maintain & deliver secure software</li>
+      <li><strong>Process Model:</strong> Reference of best practices → for improvement & assessment. <strong>No guarantee of bug-free product.</strong></li>
+      <li>Models have a <strong>Capability/Maturity dimension</strong> for assessment & evaluation</li>
+      <li><strong>4 SDLC focus areas:</strong> Engineering | Assurance | Org & Project Mgmt | Risk Mgmt</li>
+    </ul>
+  </div>
+
+  <div class="summary-block s2">
+    <h3>2. CMM — ثلاثة نماذج</h3>
+    <ul>
+      <li><strong>CMM Purpose:</strong> Reference model, identifies improvement areas, defines process characteristics. <strong>No operational guidance.</strong></li>
+      <li><strong>CMMI:</strong> 4 categories — Process Mgmt | Project Mgmt | Engineering | Support</li>
+      <li><strong>iCMM:</strong> Used by FAA. 3 categories — Management | Life Cycle | Support Processes. Integrates ISO 9001, EIA/IS 731, CMMI, ISO/IEC standards</li>
+      <li><strong>Trusted CMM (TSM):</strong> Early 1990s. Low trust (unintentional) / High trust (malicious). <strong>Not widely used.</strong></li>
+      <li><strong>CMMI/iCMM Weakness:</strong> Gaps in safety & security coverage → addressed by FAA+DoD joint effort</li>
+    </ul>
+  </div>
+
+  <div class="summary-block s3">
+    <h3>3. SSE-CMM — الأهم</h3>
+    <ul>
+      <li><strong>Purpose:</strong> Improve & assess security engineering capability. Now <strong>ISO/IEC 21827</strong></li>
+      <li><strong>2 Categories:</strong> Security Engineering PAs | Project & Organizational PAs</li>
+      <li><strong>3 Security Processes:</strong> Engineering Process | Assurance Process | Risk Process</li>
+      <li><strong>22 Process Areas (PA01–PA22)</strong> | <strong>129 Base Practices</strong> | 61 in 11 security PAs</li>
+      <li><strong>2 Dimensions:</strong> Domain (Base Practices) | Capability (Generic Practices)</li>
+      <li><strong>6 Capability Levels:</strong> 0-Not Performed → 1-Informally → 2-Planned → 3-Defined → 4-Quantitative → 5-Improving</li>
+      <li><strong>3 Uses:</strong> Process Improvement | Capability Evaluation | Assurance</li>
+      <li><strong>SSAM:</strong> Planning → Preparation → Onsite → Post-Appraisal</li>
+    </ul>
+  </div>
+
+  <div class="summary-block s4">
+    <h3>4. SAFETY/SECURITY ADDITIONS (4 Goals)</h3>
+    <ul>
+      <li><strong>Goal 1 — Infrastructure:</strong> Establish & maintain security infrastructure (awareness, environment, access control, incident reporting, continuity)</li>
+      <li><strong>Goal 2 — Risk:</strong> Identify & manage safety/security risks (identify, analyze, mitigate)</li>
+      <li><strong>Goal 3 — Requirements:</strong> Satisfy safety/security requirements (identify regs, design, verify/validate, maintain assurance arguments)</li>
+      <li><strong>Goal 4 — Management:</strong> Manage activities to achieve security objectives (independent reporting, planning, supplier selection, measurement)</li>
+    </ul>
+  </div>
+
+  <div class="summary-block">
+    <h3>5. KEY NUMBERS TO REMEMBER</h3>
+    <ul>
+      <li><strong>SSE-CMM:</strong> 22 PAs | 129 Base Practices | 61 security BPs in 11 PAs | 6 Capability Levels</li>
+      <li><strong>CMMI categories:</strong> 4 (Process Mgmt, Project Mgmt, Engineering, Support)</li>
+      <li><strong>iCMM categories:</strong> 3 (Management, Life Cycle, Support)</li>
+      <li><strong>Safety/Security Goals:</strong> 4 goals</li>
+      <li><strong>SSE-CMM Uses:</strong> 3 (Improvement, Evaluation, Assurance)</li>
+      <li><strong>SSAM Phases:</strong> 4 (Planning, Preparation, Onsite, Post-Appraisal)</li>
+      <li><strong>SSE-CMM = ISO/IEC 21827</strong></li>
+      <li><strong>iCMM = FAA</strong></li>
+    </ul>
+  </div>
+
+  <div class="summary-block s2">
+    <h3>6. CRITICAL DISTINCTIONS</h3>
+    <ul>
+      <li>Process Model → no guarantee product is bug-free</li>
+      <li>CMM → no operational guidance</li>
+      <li>Trusted CMM (TSM) → not widely used today</li>
+      <li>CMMI/iCMM → widely used BUT have security/safety gaps</li>
+      <li>SSE-CMM → specifically for security engineering capability</li>
+      <li>Assurance: mature org = more likely to produce trustworthy product (but immature org COULD also produce high assurance)</li>
+    </ul>
+  </div>
+
+  <div class="scroll-hint">✅ انتهى الملخص — حظًا موفقًا في اختبارك!</div>
+</section>
+
+<script>
+// ====== TABS ======
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'flashcards') renderFlashcards();
+  if (id === 'quiz') renderQuiz();
+}
+
+// ====== FLASHCARDS ======
+// q = English question (front), a = English answer (back), tr = Arabic translation shown after flip
+const cards = [
+  { q: "What is a Secure Process?", a: "A set of activities performed to develop, maintain, and deliver a secure software solution. Activities can be concurrent or iterative.", tr: "مجموعة أنشطة لتطوير وصيانة وتسليم برمجيات آمنة — يمكن أن تكون متزامنة أو تكرارية" },
+  { q: "What is a Process Model?", a: "A reference set of best practices used for process improvement and assessment. It defines process characteristics but does NOT guarantee a bug-free product.", tr: "مرجع لأفضل الممارسات للتحسين والتقييم — لا يضمن خلو المنتج من الأخطاء" },
+  { q: "What are the 4 SDLC focus areas for secure software development?", a: "1) Security Engineering Activities\n2) Security Assurance Activities\n3) Security Organizational & Project Management\n4) Security Risk Identification & Management", tr: "1-أنشطة الهندسة 2-أنشطة الضمان 3-الإدارة التنظيمية والمشاريع 4-إدارة المخاطر" },
+  { q: "What are the 3 CMM models?", a: "CMMI (Capability Maturity Model Integration)\niCMM (Integrated CMM)\nSSE-CMM (Systems Security Engineering CMM)", tr: "النماذج الثلاثة: CMMI | iCMM | SSE-CMM" },
+  { q: "What is a key limitation of CMM?", a: "CMM provides NO operational guidance — it only defines process characteristics and identifies improvement areas.", tr: "لا يوجد توجيه تشغيلي — يحدد خصائص العمليات فقط" },
+  { q: "Where is iCMM widely used?", a: "In the Federal Aviation Administration (FAA). It provides a single model for enterprise-wide improvement.", tr: "يُستخدم في إدارة الطيران الفيدرالية الأمريكية (FAA)" },
+  { q: "What are the 3 categories of iCMM?", a: "1) Management Processes\n2) Life Cycle Processes\n3) Support Processes", tr: "1-عمليات الإدارة 2-عمليات دورة الحياة 3-عمليات الدعم" },
+  { q: "What are the 4 categories of CMMI?", a: "1) Process Management\n2) Project Management\n3) Engineering\n4) Support", tr: "1-إدارة العمليات 2-إدارة المشاريع 3-الهندسة 4-الدعم" },
+  { q: "What is the purpose of SSE-CMM?", a: "To improve and assess the security engineering capability of an organization. It provides a framework for evaluating security engineering practices. Now ISO/IEC 21827.", tr: "تحسين وتقييم قدرة هندسة الأمن — أصبح معيار ISO/IEC 21827" },
+  { q: "What are the 3 main Security Engineering Processes in SSE-CMM?", a: "1) Engineering Process (PA07–PA10, PA01, PA08)\n2) Assurance Process (PA11, PA06)\n3) Risk Process (PA02–PA05)", tr: "1-عملية الهندسة 2-عملية الضمان 3-عملية المخاطر" },
+  { q: "How many Capability Levels does SSE-CMM have? Name them.", a: "6 levels:\n0-Not Performed\n1-Performed Informally\n2-Planned & Tracked\n3-Well Defined\n4-Quantitatively Controlled\n5-Continuously Improving", tr: "6 مستويات: من 0 (لم يُنفَّذ) إلى 5 (تحسين مستمر)" },
+  { q: "How many Process Areas does SSE-CMM have? How are they divided?", a: "22 Process Areas total:\n11 Security Engineering PAs (PA01–PA11)\n11 Project & Organizational PAs (PA12–PA22)", tr: "22 منطقة عملية: 11 للأمن + 11 للتنظيم والمشاريع" },
+  { q: "How many Base Practices does SSE-CMM have?", a: "129 Base Practices organized into 22 Process Areas.\n61 of them (in 11 PAs) cover security engineering.", tr: "129 ممارسة أساسية — 61 منها تغطي هندسة الأمن" },
+  { q: "What are the 3 uses of SSE-CMM?", a: "1) Process Improvement — understand & improve capability internally\n2) Capability Evaluation — evaluate a provider's capability (via SSAM)\n3) Assurance — increase confidence in product trustworthiness", tr: "1-تحسين العمليات 2-تقييم القدرة 3-الضمان" },
+  { q: "What is SSAM and what are its 4 phases?", a: "SSE-CMM Appraisal Method:\n1) Planning — establish framework\n2) Preparation — questionnaire\n3) Onsite — interviews & data validation\n4) Post-Appraisal — present final analysis", tr: "طريقة تقييم SSE-CMM: تخطيط → تحضير → ميداني → ما بعد التقييم" },
+  { q: "What is the weakness of CMMI and iCMM?", a: "They have GAPS in their coverage of safety and security. Addressed by a joint FAA + DoD effort to add safety/security best practices.", tr: "ثغرات في تغطية الأمان والسلامة — عولجت بجهد FAA+DoD" },
+  { q: "What are the 4 Goals of Safety/Security Additions to CMMI/iCMM?", a: "Goal 1 — Infrastructure: establish & maintain security infrastructure\nGoal 2 — Risk: identify & manage safety/security risks\nGoal 3 — Requirements: satisfy safety/security requirements\nGoal 4 — Management: manage activities to achieve objectives", tr: "هدف 1: البنية التحتية | 2: المخاطر | 3: المتطلبات | 4: الإدارة" },
+  { q: "What is the SSE-CMM Risk Process flow?", a: "PA04 Assess Threat\n+ PA05 Assess Vulnerability\n+ PA02 Assess Impact\n→ PA03 Assess Security Risk → Risk Information", tr: "تقييم التهديد + الثغرة + الأثر → تقييم المخاطر الأمنية" },
+  { q: "What does Capability Level 3 (Well Defined) mean?", a: "The organization defines a standard process, tailors it, and performs it consistently. Uses data to understand performance.", tr: "المستوى 3: عملية قياسية محددة ومُطوَّعة ومنفَّذة باستمرار" },
+  { q: "What does Capability Level 4 (Quantitatively Controlled) mean?", a: "Establish measurable quality goals, determine process capability to achieve those goals, and objectively manage performance.", tr: "المستوى 4: أهداف جودة قابلة للقياس وتحكم كمي في الأداء" },
+  { q: "What is Trusted CMM (TSM)?", a: "Early 1990s Trusted Software Methodology. Defines trust levels: Low (unintentional vulnerabilities) and High (malicious developers). Later harmonized with CMM. NOT widely used today.", tr: "نموذج من التسعينيات — مدمج مع CMM — غير مستخدم على نطاق واسع" },
+  { q: "What is the 2-dimension structure of SSE-CMM?", a: "Domain Dimension (X-axis): all Base Practices\nCapability Dimension (Y-axis): Generic Practices indicating Process Management & Institutionalization Capability", tr: "بُعد المجال (الممارسات الأساسية) + بُعد القدرة (الممارسات العامة)" },
+  { q: "What does PA03 do in SSE-CMM?", a: "PA03: Assess Security Risk — combines outputs from PA04 (Threat), PA05 (Vulnerability), and PA02 (Impact) to produce Risk Information.", tr: "PA03 يجمع معلومات التهديد والثغرة والأثر لتقييم المخاطر الأمنية" },
+  { q: "What do PA11 and PA06 do in SSE-CMM?", a: "PA11: Verify and Validate Security → produces V&V Evidence\nPA06: Build Assurance Argument → combines evidence to produce the Assurance Argument document", tr: "PA11: التحقق والتصديق | PA06: بناء حجة الضمان" },
+];
+
+function renderFlashcards() {
+  if (document.getElementById('fc-container').innerHTML !== '') return;
+  const c = document.getElementById('fc-container');
+  c.innerHTML = '';
+  cards.forEach((card, i) => {
+    const div = document.createElement('div');
+    div.className = 'flashcard';
+    div.id = 'fc-' + i;
+    // answer formatted with line breaks
+    const answerHTML = card.a.replace(/\n/g, '<br>');
+    div.innerHTML = `<div class="fc-inner">
+      <div class="fc-front">
+        <div>
+          <p style="font-family:'Fira Code',monospace; font-size:13px; color:var(--accent); font-weight:700; line-height:1.6">${card.q}</p>
+          <small style="color:var(--muted); font-size:11px; margin-top:8px; display:block">🔄 Click to reveal answer</small>
+        </div>
+      </div>
+      <div class="fc-back">
+        <div style="width:100%">
+          <p style="font-family:'Fira Code',monospace; font-size:12px; line-height:1.7; color:var(--text); margin-bottom:10px">${answerHTML}</p>
+          <div style="border-top:1px solid rgba(124,58,237,0.4); padding-top:8px; margin-top:4px">
+            <span style="font-size:10px; color:var(--accent2); font-weight:700; display:block; margin-bottom:3px">🇸🇦 الترجمة:</span>
+            <span style="font-size:12px; color:#c4b5fd; font-family:'Cairo',sans-serif; line-height:1.6">${card.tr}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+    div.onclick = () => div.classList.toggle('flipped');
+    c.appendChild(div);
+  });
+}
+
+// ====== QUIZ — MCQ + True/False ======
+// type: 'mcq' or 'tf'
+// For tf: correct is 0=True, 1=False
+const questions = [
+  // --- MCQ ---
+  { type:'mcq', q: "What does a Process Model guarantee about the final software product?", opts: ["It will be completely bug-free", "It guarantees only performance", "It does NOT guarantee a bug-free product", "It guarantees commercial success"], correct: 2, exp: "A Process Model provides best practices but gives NO guarantee the product is bug-free.", expar: "نموذج العملية لا يضمن خلو المنتج من الأخطاء — فقط يوفر أفضل الممارسات" },
+  { type:'mcq', q: "Which SDLC focus area includes 'Verification, Validation, and Expert Review'?", opts: ["Security Engineering Activities", "Security Assurance Activities", "Security Risk Management", "Organizational Management"], correct: 1, exp: "Verification, Validation, Expert Review, and Artifact Review belong to Security Assurance Activities.", expar: "التحقق والتصديق ومراجعة الخبراء تنتمي إلى أنشطة ضمان الأمن" },
+  { type:'mcq', q: "Which CMM model is widely used in the Federal Aviation Administration (FAA)?", opts: ["CMMI", "SSE-CMM", "iCMM", "Trusted CMM (TSM)"], correct: 2, exp: "iCMM (Integrated CMM) is the FAA model, providing enterprise-wide single-model improvement.", expar: "iCMM هو نموذج FAA ويوفر تحسينًا موحدًا للمؤسسة بالكامل" },
+  { type:'mcq', q: "How many Process Areas (PAs) does SSE-CMM have in total?", opts: ["11", "16", "22", "29"], correct: 2, exp: "SSE-CMM has 22 Process Areas: 11 Security Engineering PAs (PA01–PA11) + 11 Project & Organizational PAs (PA12–PA22).", expar: "22 منطقة عملية: 11 للأمن + 11 للمشاريع والتنظيم" },
+  { type:'mcq', q: "Which Capability Level in SSE-CMM means 'Continuously Improving'?", opts: ["Level 3", "Level 4", "Level 5", "Level 2"], correct: 2, exp: "Level 5 = Continuously Improving — the highest level, focusing on improving process effectiveness.", expar: "المستوى 5 = تحسين مستمر — أعلى مستوى في SSE-CMM" },
+  { type:'mcq', q: "How many Base Practices does SSE-CMM contain?", opts: ["61", "99", "129", "22"], correct: 2, exp: "SSE-CMM has 129 Base Practices in 22 PAs; 61 of them in 11 PAs cover security engineering.", expar: "129 ممارسة أساسية — 61 منها في 11 PA تغطي هندسة الأمن" },
+  { type:'mcq', q: "Which SSE-CMM process contains 'Verify & Validate Security' and 'Build Assurance Argument'?", opts: ["Engineering Process", "Risk Process", "Assurance Process", "Management Process"], correct: 2, exp: "Assurance Process contains PA11 (Verify & Validate Security) and PA06 (Build Assurance Argument).", expar: "عملية الضمان تحتوي PA11 و PA06" },
+  { type:'mcq', q: "What is the correct order of the 4 Safety/Security Goals?", opts: [
+    "Risk → Infrastructure → Requirements → Management",
+    "Infrastructure → Risk → Requirements → Management",
+    "Requirements → Infrastructure → Risk → Management",
+    "Management → Risk → Infrastructure → Requirements"
+  ], correct: 1, exp: "Goal 1: Infrastructure → Goal 2: Risk → Goal 3: Requirements → Goal 4: Management.", expar: "الترتيب: البنية التحتية ← المخاطر ← المتطلبات ← الإدارة" },
+  { type:'mcq', q: "What is the purpose of SSAM (SSE-CMM Appraisal Method)?", opts: [
+    "A tool to write secure code",
+    "A method to appraise security engineering capability of an organization",
+    "A project management framework only",
+    "An international encryption standard"
+  ], correct: 1, exp: "SSAM is used to obtain a baseline of actual security engineering practices and create momentum for improvement.", expar: "SSAM يهدف للحصول على baseline للممارسات الفعلية ودعم التحسين" },
+  { type:'mcq', q: "Which PA in SSE-CMM assesses overall Security Risk by combining threat, vulnerability, and impact information?", opts: ["PA01", "PA03", "PA05", "PA10"], correct: 1, exp: "PA03: Assess Security Risk — combines PA04 (Threat) + PA05 (Vulnerability) + PA02 (Impact) outputs.", expar: "PA03 يجمع مخرجات PA04 + PA05 + PA02 لتقييم المخاطر الأمنية" },
+  { type:'mcq', q: "How many Capability Levels does SSE-CMM have?", opts: ["4", "5", "6", "7"], correct: 2, exp: "6 Capability Levels: 0 (Not Performed) through 5 (Continuously Improving).", expar: "6 مستويات من 0 إلى 5" },
+  { type:'mcq', q: "What is Capability Level 2 in SSE-CMM?", opts: ["Not Performed", "Performed Informally", "Planned & Tracked", "Well Defined"], correct: 2, exp: "Level 2 = Planned & Tracked — includes Disciplined Performance, Tracking Performance, Verifying Performance.", expar: "المستوى 2 = مخطط ومتتبع — يشمل الأداء المنضبط والتحقق منه" },
+  { type:'mcq', q: "What are the 4 categories of CMMI?", opts: [
+    "Engineering, Security, Management, Support",
+    "Process Mgmt, Project Mgmt, Engineering, Support",
+    "Life Cycle, Management, Support, Quality",
+    "Requirements, Design, Implementation, Testing"
+  ], correct: 1, exp: "CMMI has 4 categories: Process Management | Project Management | Engineering | Support.", expar: "CMMI: إدارة العمليات | إدارة المشاريع | الهندسة | الدعم" },
+  { type:'mcq', q: "SSE-CMM became an international standard. What is its number?", opts: ["ISO/IEC 9001", "ISO/IEC 15504", "ISO/IEC 21827", "ISO/IEC 27001"], correct: 2, exp: "SSE-CMM is now ISO/IEC 21827 (version 3 is available).", expar: "SSE-CMM أصبح ISO/IEC 21827" },
+  { type:'mcq', q: "What is the weakness that CMMI and iCMM share?", opts: [
+    "They lack project management coverage",
+    "They have gaps in safety and security coverage",
+    "They are too complex for small organizations",
+    "They do not support process improvement"
+  ], correct: 1, exp: "Both CMMI and iCMM have gaps in safety and security coverage. A joint FAA+DoD effort addressed this with 4 safety/security goals.", expar: "كلاهما لديهم ثغرات في تغطية الأمان والسلامة" },
+  { type:'mcq', q: "What does Capability Level 1 (Performed Informally) mean in SSE-CMM?", opts: [
+    "The process is not performed at all",
+    "Base practices are generally performed but without formal planning",
+    "The process is fully documented and standardized",
+    "Quantitative goals are established"
+  ], correct: 1, exp: "Level 1 = Performed Informally — base practices are performed but without rigorous planning or tracking.", expar: "المستوى 1: الممارسات الأساسية تُنفَّذ لكن بدون تخطيط رسمي" },
+  { type:'mcq', q: "What are the 4 phases of SSAM?", opts: [
+    "Analysis → Design → Implementation → Testing",
+    "Planning → Preparation → Onsite → Post-Appraisal",
+    "Initiation → Execution → Review → Closure",
+    "Threat → Vulnerability → Impact → Risk"
+  ], correct: 1, exp: "SSAM phases: Planning (framework) → Preparation (questionnaire) → Onsite (interviews) → Post-Appraisal (final report).", expar: "مراحل SSAM: تخطيط → تحضير → ميداني → ما بعد التقييم" },
+  { type:'mcq', q: "Which PA specifies 'Provide Security Input' to the engineering lifecycle?", opts: ["PA01", "PA06", "PA09", "PA11"], correct: 2, exp: "PA09: Provide Security Input — provides security guidance and solutions to the engineering process.", expar: "PA09 يوفر المدخلات الأمنية لعملية الهندسة" },
+  { type:'mcq', q: "Which Security Engineering PA 'monitors the current security posture' of the system?", opts: ["PA04", "PA07", "PA08", "PA10"], correct: 2, exp: "PA08: Monitor Security Posture — monitors the ongoing security status of the system.", expar: "PA08 يراقب الوضع الأمني الحالي للنظام" },
+  { type:'mcq', q: "Goal 3 of Safety/Security Additions states that safety/security requirements must be:", opts: [
+    "Identified only",
+    "Satisfied — including verification, validation, and maintaining assurance arguments",
+    "Delegated to suppliers",
+    "Only documented in policies"
+  ], correct: 1, exp: "Goal 3: Requirements must be satisfied — identify regulations, design to meet them, verify/validate, and maintain assurance arguments.", expar: "الهدف 3: يجب تلبية متطلبات الأمن — تحديد وتصميم وتحقق وصيانة حجج الضمان" },
+
+  // --- TRUE / FALSE ---
+  { type:'tf', q: "A Process Model guarantees that the software product will be free of bugs.", correct: 1, exp: "FALSE. Process Models provide best practices but give NO guarantee the product is bug-free.", expar: "خطأ — نموذج العملية لا يضمن خلو المنتج من الأخطاء" },
+  { type:'tf', q: "SSE-CMM is an international standard known as ISO/IEC 21827.", correct: 0, exp: "TRUE. SSE-CMM became ISO/IEC 21827 (version 3 is available).", expar: "صحيح — SSE-CMM أصبح معيار ISO/IEC 21827" },
+  { type:'tf', q: "CMM provides detailed operational guidance on HOW to implement processes.", correct: 1, exp: "FALSE. CMM provides NO operational guidance — it only defines process characteristics.", expar: "خطأ — CMM لا يوفر توجيهًا تشغيليًا، فقط يحدد خصائص العمليات" },
+  { type:'tf', q: "iCMM is used by the Federal Aviation Administration (FAA).", correct: 0, exp: "TRUE. iCMM is widely used in the FAA and provides a single enterprise-wide improvement model.", expar: "صحيح — iCMM يُستخدم على نطاق واسع في FAA" },
+  { type:'tf', q: "SSE-CMM has 5 Capability Levels (1 through 5).", correct: 1, exp: "FALSE. SSE-CMM has 6 Capability Levels: Level 0 (Not Performed) through Level 5 (Continuously Improving).", expar: "خطأ — SSE-CMM لديه 6 مستويات من 0 إلى 5" },
+  { type:'tf', q: "PA03 in SSE-CMM is responsible for assessing the overall Security Risk.", correct: 0, exp: "TRUE. PA03: Assess Security Risk combines threat (PA04), vulnerability (PA05), and impact (PA02) information.", expar: "صحيح — PA03 يجمع معلومات التهديد والثغرة والأثر لتقييم المخاطر" },
+  { type:'tf', q: "CMMI and iCMM fully cover safety and security with no gaps.", correct: 1, exp: "FALSE. Both CMMI and iCMM have GAPS in safety and security coverage, addressed by FAA+DoD additions.", expar: "خطأ — كلاهما لديهم ثغرات في تغطية الأمان والسلامة" },
+  { type:'tf', q: "The Assurance Process in SSE-CMM includes PA11 (Verify & Validate Security) and PA06 (Build Assurance Argument).", correct: 0, exp: "TRUE. The Assurance Process consists of exactly PA11 and PA06.", expar: "صحيح — عملية الضمان تتكون من PA11 وPA06" },
+  { type:'tf', q: "Trusted CMM (TSM) is widely used in modern software development.", correct: 1, exp: "FALSE. TSM was harmonized with CMM and is NOT much in use today.", expar: "خطأ — Trusted CMM غير مستخدم على نطاق واسع حاليًا" },
+  { type:'tf', q: "SSE-CMM has 22 Process Areas with 129 Base Practices in total.", correct: 0, exp: "TRUE. SSE-CMM has exactly 22 PAs and 129 Base Practices (61 in 11 security PAs).", expar: "صحيح — 22 منطقة عملية و129 ممارسة أساسية" },
+  { type:'tf', q: "Capability Level 3 in SSE-CMM is called 'Quantitatively Controlled'.", correct: 1, exp: "FALSE. Level 3 = Well Defined. Level 4 = Quantitatively Controlled.", expar: "خطأ — المستوى 3 = محدد جيداً (Well Defined)، المستوى 4 هو التحكم الكمي" },
+  { type:'tf', q: "An immature organization can potentially produce a high assurance product according to SSE-CMM.", correct: 0, exp: "TRUE. It is conceivable that an immature organization could produce a high assurance product, though a mature one is MORE LIKELY to do so.", expar: "صحيح — من المحتمل نظريًا أن تنتج مؤسسة غير ناضجة منتجًا عالي الضمان" },
+  { type:'tf', q: "The Security Risk Process in SSE-CMM involves only 2 Process Areas.", correct: 1, exp: "FALSE. The Risk Process involves 4 PAs: PA04 (Threat), PA05 (Vulnerability), PA02 (Impact), PA03 (Security Risk).", expar: "خطأ — عملية المخاطر تشمل 4 مناطق عملية: PA02, PA03, PA04, PA05" },
+  { type:'tf', q: "Goal 1 of the Safety/Security Additions focuses on establishing and maintaining a security infrastructure.", correct: 0, exp: "TRUE. Goal 1 states: 'An infrastructure for safety and security is established and maintained.'", expar: "صحيح — الهدف 1 يتعلق بإنشاء البنية التحتية للأمان والسلامة والحفاظ عليها" },
+];
+
+let score = 0, answered = [];
+
+function renderQuiz() {
+  if (answered.length > 0) return;
+  const c = document.getElementById('quiz-container');
+  c.innerHTML = '';
+  document.getElementById('quiz-score').classList.remove('show');
+
+  // Separate MCQ and TF, show MCQ first then TF
+  const mcqs = questions.filter(q => q.type === 'mcq');
+  const tfs  = questions.filter(q => q.type === 'tf');
+
+  // Section header MCQ
+  const h1 = document.createElement('div');
+  h1.innerHTML = `<div style="background:linear-gradient(90deg,var(--accent2),transparent);padding:12px 18px;border-radius:10px;margin-bottom:18px;font-weight:800;font-size:14px;color:#fff;font-family:'Fira Code',monospace">📝 PART 1 — Multiple Choice Questions (${mcqs.length} Questions)</div>`;
+  c.appendChild(h1);
+
+  questions.forEach((q, qi) => {
+    // section divider before TF
+    if (q.type === 'tf' && (qi === 0 || questions[qi-1].type !== 'tf')) {
+      const h2 = document.createElement('div');
+      h2.innerHTML = `<div style="background:linear-gradient(90deg,var(--accent3),transparent);padding:12px 18px;border-radius:10px;margin:24px 0 18px;font-weight:800;font-size:14px;color:#000;font-family:'Fira Code',monospace">✅ PART 2 — True / False Questions (${tfs.length} Questions)</div>`;
+      c.appendChild(h2);
+    }
+
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.id = 'q-' + qi;
+
+    let optsHTML = '';
+    if (q.type === 'mcq') {
+      optsHTML = q.opts.map((o, oi) =>
+        `<button class="q-opt" onclick="checkAnswer(${qi}, ${oi})" style="font-family:'Fira Code',monospace; font-size:12.5px; text-align:left; direction:ltr">${o}</button>`
+      ).join('');
+    } else {
+      optsHTML = `
+        <button class="q-opt" onclick="checkAnswer(${qi}, 0)" style="font-family:'Fira Code',monospace; font-size:13px; text-align:center; font-weight:700; color:var(--success); border-color:var(--success)">✅ TRUE</button>
+        <button class="q-opt" onclick="checkAnswer(${qi}, 1)" style="font-family:'Fira Code',monospace; font-size:13px; text-align:center; font-weight:700; color:var(--danger); border-color:var(--danger)">❌ FALSE</button>
+      `;
+    }
+
+    const typeTag = q.type === 'tf'
+      ? `<span style="font-size:10px;background:rgba(245,158,11,0.2);color:var(--accent3);padding:2px 8px;border-radius:10px;font-weight:700;margin-right:8px">TRUE/FALSE</span>`
+      : `<span style="font-size:10px;background:rgba(124,58,237,0.2);color:#a78bfa;padding:2px 8px;border-radius:10px;font-weight:700;margin-right:8px">MCQ</span>`;
+
+    div.innerHTML = `
+      <div class="q-num">${typeTag}Question ${qi + 1} of ${questions.length}</div>
+      <div class="q-text" style="font-family:'Fira Code',monospace; font-size:14px; direction:ltr; text-align:left">${q.q}</div>
+      <div class="q-options" style="direction:ltr">${optsHTML}</div>
+      <div class="q-feedback" id="fb-${qi}"></div>
+    `;
+    c.appendChild(div);
+  });
+
+  updateProgress();
+}
+
+function checkAnswer(qi, oi) {
+  if (answered.includes(qi)) return;
+  answered.push(qi);
+
+  const q = questions[qi];
+  const opts = document.querySelectorAll(`#q-${qi} .q-opt`);
+  opts.forEach(o => o.disabled = true);
+
+  const fb = document.getElementById('fb-' + qi);
+
+  if (oi === q.correct) {
+    score++;
+    opts[oi].classList.add('correct');
+    fb.className = 'q-feedback show ok';
+    fb.innerHTML = `<span style="font-family:'Fira Code',monospace; direction:ltr; display:block">✅ Correct! ${q.exp}</span><span style="font-family:'Cairo',sans-serif; font-size:12px; color:#a78bfa; display:block; margin-top:6px; direction:rtl">🇸🇦 ${q.expar}</span>`;
+  } else {
+    opts[oi].classList.add('wrong');
+    opts[q.correct].classList.add('correct');
+    const correctLabel = q.type === 'mcq' ? q.opts[q.correct] : (q.correct === 0 ? 'TRUE ✅' : 'FALSE ❌');
+    fb.className = 'q-feedback show err';
+    fb.innerHTML = `<span style="font-family:'Fira Code',monospace; direction:ltr; display:block">❌ Wrong. Correct: <strong>${correctLabel}</strong><br>${q.exp}</span><span style="font-family:'Cairo',sans-serif; font-size:12px; color:#fca5a5; display:block; margin-top:6px; direction:rtl">🇸🇦 ${q.expar}</span>`;
+  }
+
+  updateProgress();
+
+  if (answered.length === questions.length) {
+    setTimeout(showScore, 600);
+  }
+}
+
+function updateProgress() {
+  const pct = (answered.length / questions.length) * 100;
+  document.getElementById('q-progress').style.width = pct + '%';
+  document.getElementById('q-counter').textContent =
+    `Progress: ${answered.length} / ${questions.length}  |  Score: ${score}`;
+}
+
+function showScore() {
+  const sc = document.getElementById('quiz-score');
+  sc.classList.add('show');
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('score-text').textContent = `${score} / ${questions.length} (${pct}%)`;
+  const msgs = [
+    [90, '🏆 Excellent! You are ready for the exam!'],
+    [70, '👍 Good! Review the questions you got wrong.'],
+    [50, '📖 Fair — revisit the core concepts.'],
+    [0,  '💪 Keep going — study and try again!']
+  ];
+  document.getElementById('score-msg').textContent = msgs.find(m => pct >= m[0])[1];
+}
+
+function restartQuiz() {
+  score = 0;
+  answered = [];
+  document.getElementById('quiz-score').classList.remove('show');
+  document.getElementById('quiz-container').innerHTML = '';
+  document.getElementById('q-counter').textContent = '';
+  document.getElementById('q-progress').style.width = '0%';
+  renderQuiz();
+}
+
+// ============================================================
+// TTS ENGINE — Web Speech API
+// ============================================================
+const TTS = {
+  utterance: null,
+  speaking: false,
+  paused: false,
+  rate: 1.0,
+  rates: [0.8, 1.0, 1.25, 1.5],
+  rateIdx: 1,
+  activeBtn: null,
+  charIdx: 0,
+  totalLen: 1,
+};
+
+function ttsReadText(text, btn) {
+  // If same button clicked while reading → stop
+  if (TTS.activeBtn === btn && (TTS.speaking || TTS.paused)) {
+    ttsStop();
+    return;
+  }
+  ttsStop();
+
+  TTS.activeBtn = btn;
+  if (btn) {
+    btn.classList.add('active');
+    btn.textContent = '⏹ Stop';
+  }
+
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'en-US';
+  utt.rate = TTS.rate;
+  utt.pitch = 1.05;
+
+  // pick a clear English voice if available
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find(v =>
+    v.lang.startsWith('en') && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Alex') || v.name.includes('Daniel'))
+  ) || voices.find(v => v.lang.startsWith('en'));
+  if (preferred) utt.voice = preferred;
+
+  TTS.totalLen = text.length;
+  utt.onboundary = (e) => {
+    TTS.charIdx = e.charIndex;
+    const pct = Math.min(100, Math.round((e.charIndex / TTS.totalLen) * 100));
+    document.getElementById('tts-prog-fill').style.width = pct + '%';
+    document.getElementById('tts-label').textContent = text.slice(e.charIndex, e.charIndex + 40) + '…';
+  };
+  utt.onend = () => {
+    ttsReset();
+  };
+  utt.onerror = () => { ttsReset(); };
+
+  TTS.utterance = utt;
+  TTS.speaking = true;
+  TTS.paused = false;
+  window.speechSynthesis.speak(utt);
+  document.getElementById('tts-play').textContent = '⏸';
+}
+
+function ttsPlayPause() {
+  if (!TTS.speaking && !TTS.paused) return;
+  if (TTS.paused) {
+    window.speechSynthesis.resume();
+    TTS.paused = false;
+    TTS.speaking = true;
+    document.getElementById('tts-play').textContent = '⏸';
+  } else {
+    window.speechSynthesis.pause();
+    TTS.paused = true;
+    TTS.speaking = false;
+    document.getElementById('tts-play').textContent = '▶️';
+  }
+}
+
+function ttsStop() {
+  window.speechSynthesis.cancel();
+  ttsReset();
+}
+
+function ttsReset() {
+  TTS.speaking = false;
+  TTS.paused = false;
+  TTS.utterance = null;
+  document.getElementById('tts-play').textContent = '▶️';
+  document.getElementById('tts-prog-fill').style.width = '0%';
+  document.getElementById('tts-label').textContent = 'Press a 🔊 button to listen';
+  if (TTS.activeBtn) {
+    TTS.activeBtn.classList.remove('active');
+    TTS.activeBtn.textContent = '🔊 Listen';
+    TTS.activeBtn = null;
+  }
+}
+
+function ttsNextSpeed() {
+  TTS.rateIdx = (TTS.rateIdx + 1) % TTS.rates.length;
+  TTS.rate = TTS.rates[TTS.rateIdx];
+  document.getElementById('tts-speed-btn').textContent = TTS.rate + 'x';
+  // restart current speech at new rate if speaking
+  if (TTS.speaking && TTS.utterance) {
+    const remaining = TTS.utterance.text.slice(TTS.charIdx);
+    const btn = TTS.activeBtn;
+    ttsStop();
+    setTimeout(() => ttsReadText(remaining, btn), 80);
+  }
+}
+
+// load voices async
+window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+
+</script>
+</body>
+</html>
